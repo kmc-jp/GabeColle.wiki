@@ -26,6 +26,7 @@ answer については、「最終的な計算結果」ぐらいにとらえる�
 (Code)         C -> ret | call | M :: C
 (Dumps)        D -> halt | (S, E, C, D)
 ```
+TODO: de Brujin index じゃないので、Environment は変数名から Closure を索引する仕組みにしないといけない。
 
 ### TR-SECD の計算、及び実行
 計算は `step` 関数によって行われる。
@@ -100,8 +101,29 @@ step(S, E, (M M') :: C, D) = (nil, E, M' :: M :: call, (S, E, C, D))  (C != ret)
 ```
 ((λf.λx.f x) (λx.x)) 0
 ```
-を TR-SECD machine で計算しよう。
-TODO.
+を TR-SECD machine で計算する。
+```
+run (nil, nil, (((λf.λx.f x) (λx.x)) 0) :: ret, halt)
+= run(step(nil, nil, (((λf.λx.f x) (λx.x)) 0), halt))
+= run(nil, nil, 0 :: ((λf.λx.f x) (λx.x)) :: call, halt)
+= run(step(nil, nil, 0 :: ((λf.λx.f x) (λx.x)) :: call, halt))
+= run((0, nil) :: nil, nil, ((λf.λx.f x) (λx.x)) :: call, halt)
+= (長いので、以降は step をいちいち明示しないこととする)
+= run(nil, nil, (λx.x) :: (λf.λx.f x) :: call, ((0, nil) :: nil, nil, call, halt))
+= run((λx.x, nil) :: nil, nil, (λf.λx.f x) :: call, ((0, nil) :: nil, nil, call, halt))
+= run((λf.λx.f x, nil) :: (λx.x, nil) :: nil, nil, call, ((0, nil) :: nil, nil, call, halt))
+= run(nil, ("f", λx.x, nil) :: nil, (λx.f x) :: ret, ((0, nil) :: nil, nil, call, halt))
+= run((λx.f x, ("f", λx.x, nil) :: nil), ("f", λx.x, nil) :: nil, ret, ((0, nil) :: nil, nil, call, halt))
+= run((λx.f x, ("f", λx.x, nil) :: nil) :: (0, nil) :: nil, nil, call, halt)
+= run(nil, ("x", 0, nil) :: ("f", λx.x, nil) :: nil, (f x) :: ret, halt)
+= run(nil, ("x", 0, nil) :: ("f", λx.x, nil) :: nil, x :: f :: call, halt)
+= run((0, nil) :: nil, ("x", 0, nil) :: ("f", λx.x, nil) :: nil, f :: call, halt)
+= run((λx.x, nil) :: (0, nil) :: nil, ("x", 0, nil) :: ("f", λx.x, nil) :: nil, call, halt)
+= run(nil, ("x", 0, nil) :: nil, x :: ret, halt)
+= run((0, nil) :: nil, ("x", 0, nil) :: nil, ret, halt)
+= real (0, nil)
+= 0
+```
 
 ## References
 [The Tail-Recursive SECD Machine](http://www.ccs.neu.edu/home/ramsdell/papers/trsecd.pdf)
