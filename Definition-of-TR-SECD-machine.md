@@ -22,7 +22,7 @@ answer については、「最終的な計算結果」ぐらいにとらえる�
 ```
 (Closure)      L -> (A, E)
 (Stacks)       S -> nil | L :: S
-(Environments) E -> nil | (tag, L) :: E
+(Environments) E -> nil | (T, L) :: E
 (Code)         C -> ret | call | M :: C
 (Dumps)        D -> halt | (S, E, C, D)
 (Tag)          T -> "x" | "y" | ...
@@ -30,6 +30,8 @@ answer については、「最終的な計算結果」ぐらいにとらえる�
 `tag` は変数から値への索引として使う。ラムダ抽象の引数名を割り当てることになる。
 
 ### TR-SECD の計算、及び実行
+
+#### 1ステップ実行
 計算は `step` 関数によって行われる。
 ```
 step : dumps -> dumps
@@ -43,6 +45,14 @@ step(S, E, (M M') :: ret, D) = (S, E, M' :: M :: call, D)
 step(S, E, (M M') :: C, D) = (nil, E, M' :: M :: call, (S, E, C, D))  (C != ret)
 ```
 
+`lookup` は以下で定義される。変数名を索引として環境から対応するオブジェクトを取り出すのに使う。
+```
+lookup : tag -> closure.
+lookup(t, (t, L) :: E) = L
+lookup(t, (t', L) :: E) = lookup(t, E)   (t' != t)
+```
+
+#### エントリポイント
 プログラムのエントリポイントは関数 `run` である。
 ```
 run : dumps -> answers
@@ -50,12 +60,16 @@ run(L :: S, E, ret, halt) = real L
 run D = run(step D)
 ```
 
-`lookup` は以下で定義される。変数名を索引として環境から対応するオブジェクトを取り出すのに使う。
+ここで、関数 `real` は以下で定義される。クロージャから計算結果を取り出す関数である。
 ```
-lookup : tag -> closure.
-lookup(t, (t, L) :: E) = L
-lookup(t, (t', L) :: E) = lookup(t, E)   (t' != t)
+real : (terms, environments) -> terms
+real(M, nil) = M
+real(M, L :: E) = real(subst(M, butt(real L, E), 1), E)
 ```
+(TODO: de Brujin index で定義されているので書き換える)
+
+初期状態として環境が `nil` なのであれば、`run` の呼び出し結果の環境も `nil` になる（はず）ため、単純な実装においては `real` は無用かもしれない。
+
 
 #### 各計算ステップの簡単な説明
 ```
