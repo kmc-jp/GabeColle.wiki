@@ -22,11 +22,12 @@ answer については、「最終的な計算結果」ぐらいにとらえる�
 ```
 (Closure)      L -> (A, E)
 (Stacks)       S -> nil | L :: S
-(Environments) E -> nil | L :: E
+(Environments) E -> nil | (tag, L) :: E
 (Code)         C -> ret | call | M :: C
 (Dumps)        D -> halt | (S, E, C, D)
+(Tag)          T -> "x" | "y" | ...
 ```
-TODO: de Brujin index じゃないので、Environment は変数名から Closure を索引する仕組みにしないといけない。
+`tag` は変数から値への索引として使う。ラムダ抽象の引数名を割り当てることになる。
 
 ### TR-SECD の計算、及び実行
 計算は `step` 関数によって行われる。
@@ -47,6 +48,13 @@ step(S, E, (M M') :: C, D) = (nil, E, M' :: M :: call, (S, E, C, D))  (C != ret)
 run : dumps -> answers
 run(L :: S, E, ret, halt) = real L
 run D = run(step D)
+```
+
+`lookup` は以下で定義される。変数名を索引として環境から対応するオブジェクトを取り出すのに使う。
+```
+lookup : tag -> closure.
+lookup(t, (t, L) :: E) = L
+lookup(t, (t', L) :: E) = lookup(t, E)   (t' != t)
 ```
 
 #### 各計算ステップの簡単な説明
