@@ -27,7 +27,8 @@ answer については、「最終的な計算結果」ぐらいにとらえる�
 (Dumps)        D -> halt | (S, E, C, D)
 ```
 
-### TR-SECD の計算
+### TR-SECD の計算、及び実行
+計算は `step` 関数によって行われる。
 ```
 step : dumps -> dumps
 step(L :: S, E, ret, (S', E', C', D')) = (L :: S', E', C', D')
@@ -39,6 +40,68 @@ step((K, E') :: (K', E'') :: S, E, call, D) = ((δ(K, K'), nil) :: S, E, ret, D)
 step(S, E, (M M') :: ret, D) = (S, E, M' :: M :: call, D)
 step(S, E, (M M') :: C, D) = (nil, E, M' :: M :: call, (S, E, C, D))  (C != ret)
 ```
+
+プログラムのエントリポイントは関数 `run` である。
+```
+run : dumps -> answers
+run(L :: S, E, ret, halt) = real L
+run D = run(step D)
+```
+
+#### 各計算ステップの簡単な説明
+```
+step(L :: S, E, ret, (S', E', C', D')) = (L :: S', E', C', D')
+```
+`ret` によって呼び出しもとに計算結果を返す。計算結果は現在のスタックの先頭 `L` である。  
+結果を返したあとは、呼び出し時点の状態に戻す必要があり、これはダンプに保存されている。
+
+```
+step(S, E, N :: C, D) = (lookup(N, E) :: S, E, C, D)
+```
+変数を参照する。関数 `lookup` は現在の環境から与えられた変数に対応する値を返す。  
+得られた値はスタックの先頭に積まれる。
+
+```
+step(S, E, K :: C, D) = ((K, nil) :: S, E, C, D)
+```
+定数をスタックに積むだけ。定数は環境が必要ないので nil を与えている。
+
+```
+step(S, E, λM :: C, D) = ((λM, E) :: S, E, C, D)
+```
+λ抽象、すなわち関数をスタックの先頭に積む。
+
+```
+step((λM, E') :: L :: S, E, call, D) = (S, L :: E', M :: ret, D)
+```
+関数呼び出しに対応する。引数 `L` を、関数とペアになっている環境 `E'` に追加し、本体 `M` の評価に入る。  
+関数呼び出しなので呼び出し元に結果を返すため、コードの末尾に `ret` が追加されている。  
+コードが `call` のみしかないことに注意 (TODO)
+
+```
+step((K, E') :: (K', E'') :: S, E, call, D) = ((δ(K, K'), nil) :: S, E, ret, D)
+```
+todo.
+
+```
+step(S, E, (M M') :: ret, D) = (S, E, M' :: M :: call, D)
+```
+末尾関数呼び出し。単純に関数と引数をばらし、コードの先頭が引数となるように追加する。  
+関数呼び出しが末尾にあるため、現在のステートをダンプする必要がない。
+
+```
+step(S, E, (M M') :: C, D) = (nil, E, M' :: M :: call, (S, E, C, D))  (C != ret)
+```
+末尾でない位置の関数呼び出し。関数と引数をバラすところは同じ。  
+末尾呼び出しではないので、現在の呼び出し側のステートをダンプする必要がある。  
+これは新しくスタック領域を確保することに対応する。
+
+### 実行例
+```
+((λf.λx.f x) (λx.x)) 0
+```
+を TR-SECD machine で計算しよう。
+TODO.
 
 ## References
 [The Tail-Recursive SECD Machine](http://www.ccs.neu.edu/home/ramsdell/papers/trsecd.pdf)
