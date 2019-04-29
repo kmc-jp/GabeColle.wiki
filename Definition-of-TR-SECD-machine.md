@@ -22,12 +22,11 @@ answer については、「最終的な計算結果」ぐらいにとらえる�
 ```
 (Closure)      L -> (A, E)
 (Stacks)       S -> nil | L :: S
-(Environments) E -> nil | (T, L) :: E
+(Environments) E -> nil | (N, L) :: E
 (Code)         C -> ret | call | M :: C
 (Dumps)        D -> halt | (S, E, C, D)
-(Tag)          T -> "x" | "y" | ...
 ```
-`tag` は変数から値への索引として使う。ラムダ抽象の引数名を割り当てることになる。
+`E` の要素の第1要素は、変数名からオブジェクトを索引するときに使う。
 
 ### TR-SECD の計算、及び実行
 
@@ -38,8 +37,8 @@ step : dumps -> dumps
 step(L :: S, E, ret, (S', E', C', D')) = (L :: S', E', C', D')
 step(S, E, N :: C, D) = (lookup(N, E) :: S, E, C, D)
 step(S, E, K :: C, D) = ((K, nil) :: S, E, C, D)
-step(S, E, λM :: C, D) = ((λM, E) :: S, E, C, D)
-step((λM, E') :: L :: S, E, call, D) = (S, L :: E', M :: ret, D)
+step(S, E, λN.M :: C, D) = ((λN.M, E) :: S, E, C, D)
+step((λN.M, E') :: L :: S, E, call, D) = (S, (N, L) :: E', M :: ret, D)
 step((K, E') :: (K', E'') :: S, E, call, D) = ((δ(K, K'), nil) :: S, E, ret, D)
 step(S, E, (M M') :: ret, D) = (S, E, M' :: M :: call, D)
 step(S, E, (M M') :: C, D) = (nil, E, M' :: M :: call, (S, E, C, D))  (C != ret)
@@ -47,9 +46,9 @@ step(S, E, (M M') :: C, D) = (nil, E, M' :: M :: call, (S, E, C, D))  (C != ret)
 
 `lookup` は以下で定義される。変数名を索引として環境から対応するオブジェクトを取り出すのに使う。
 ```
-lookup : tag -> closure.
-lookup(t, (t, L) :: E) = L
-lookup(t, (t', L) :: E) = lookup(t, E)   (t' != t)
+lookup : variables -> closure.
+lookup(N, (N, L) :: E) = L
+lookup(N, (N', L) :: E) = lookup(N, E)   (N != N')
 ```
 
 #### エントリポイント
@@ -64,9 +63,19 @@ run D = run(step D)
 ```
 real : (terms, environments) -> terms
 real(M, nil) = M
-real(M, L :: E) = real(subst(M, butt(real L, E), 1), E)
+real(M, (N, L) :: E) = real(subst(M, real L, N), E)
 ```
-(TODO: de Brujin index で定義されているので書き換える)
+Note: 元論文の `butt` は `terms` を返すのに `subst` の第2要素は `values` を要求しているけど、型エラーでは？
+
+```
+subst : (terms, values, variable) -> terms
+subst(K, V, N) = K
+subst(λN.M, V, N) = λN.M
+subst(λN'.M, V, N) = λN'.subst(M, V, N)  (N != N')
+subst(N, V, N) = N
+subst(N', V, N) = V                      (N != N')
+subst((M M'), V, N) = (subst(M, V, N) subst(M', V, N))
+```
 
 初期状態として環境が `nil` なのであれば、`run` の呼び出し結果の環境も `nil` になる（はず）ため、単純な実装においては `real` は無用かもしれない。
 
@@ -90,12 +99,12 @@ step(S, E, K :: C, D) = ((K, nil) :: S, E, C, D)
 定数をスタックに積むだけ。定数は環境が必要ないので nil を与えている。
 
 ```
-step(S, E, λM :: C, D) = ((λM, E) :: S, E, C, D)
+step(S, E, λN.M :: C, D) = ((λN.M, E) :: S, E, C, D)
 ```
 λ抽象、すなわち関数をスタックの先頭に積む。
 
 ```
-step((λM, E') :: L :: S, E, call, D) = (S, L :: E', M :: ret, D)
+step((λN.M, E') :: L :: S, E, call, D) = (S, (N, L) :: E', M :: ret, D)
 ```
 関数呼び出しに対応する。引数 `L` を、関数とペアになっている環境 `E'` に追加し、本体 `M` の評価に入る。  
 関数呼び出しなので呼び出し元に結果を返すため、コードの末尾に `ret` が追加されている。  
@@ -104,7 +113,8 @@ step((λM, E') :: L :: S, E, call, D) = (S, L :: E', M :: ret, D)
 ```
 step((K, E') :: (K', E'') :: S, E, call, D) = ((δ(K, K'), nil) :: S, E, ret, D)
 ```
-todo.
+`δ` はいわゆるδ規則と呼ばれるもので、定数2つを受け取って閉じた項を返す関数らしい。  
+多分 `succ 0` とかのことだと思う（`δ(succ, 0) = 1`）けど、不安なので詳しい人に説明してほしい。
 
 ```
 step(S, E, (M M') :: ret, D) = (S, E, M' :: M :: call, D)
