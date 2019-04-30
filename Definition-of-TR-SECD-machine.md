@@ -58,24 +58,28 @@ run(L :: S, E, ret, halt) = real L
 run D = run(step D)
 ```
 
-ここで、関数 `real` は以下で定義される。クロージャから計算結果を取り出すのに用いる。
+ここで、関数 `real` は以下で定義される。クロージャから計算結果を取り出す関数である。
 ```
-real : (terms, environments) -> terms
-real(M, nil) = M
-real(M, (N, L) :: E) = real(subst(M, real L, N), E)
+real : (answers, environments) -> answers
+real(A, nil) = A
+real(A, (N, L) :: E) = real(subst'(A, real L, N), E)
 ```
 
-`subst(M', M, N)` は `M'` 中における `N` の自由な出現を `M` に置き換える。
+`subst(M, V, N)` は `M` 中における `N` の自由な出現を `V` に置き換える。
+`subst'(A, V, N)` は `A` 中における `N` の自由な出現を `V` に置き換える。
 ```
-subst : (terms, terms, variables) -> terms
-subst(K, M, N) = K
-subst(λN.M', M, N) = λN.M'
-subst(λN'.M', M, N) = λN'.subst(M', M, N)  (N != N')
-subst(N, M, N) = M
-subst(N', M, N) = N'                       (N != N')
-subst((M' M''), M, N) = (subst(M', M, N) subst(M'', M, N))
+subst : (terms, values, variables) -> terms
+subst(A, V, N) = subst'(A, V, N)
+subst(N, V, N) = V
+subst(N', V, N) = N'  (N != N')
+subst((M M'), V, N) = (subst(M, V, N) subst(M', V, N))
+
+subst' : (answers, values, variables) -> answers
+subst'(K, V, N) = K
+subst'(λN.M, V, N) = λN.M
+subst'(λN'.M, V, N) = λN'.subst(M, V, N)  (N != N')
 ```
-Note: 元論文の `subst` は第2引数に `values` を取るが、これだと `real` での呼び出しにおいて型が合わないので、ここでは `terms` を取るように拡張している。
+Note: 元論文の `subst` は `terms` を返すが、これだと `real` での呼び出しにおいて型が合わないので、 `terms` を返す `subst` と `answers` を返す `subst'` とに分離した。
 
 初期状態として環境が `nil` なのであれば、`run` の呼び出し結果の環境も `nil` になる（はず）ため、単純な実装においては `real` は無用かもしれない。
 
