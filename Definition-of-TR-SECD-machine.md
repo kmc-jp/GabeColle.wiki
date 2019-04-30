@@ -60,25 +60,24 @@ run D = run(step D)
 
 ここで、関数 `real` は以下で定義される。クロージャから計算結果を取り出すのに用いる。
 ```
-real : (values, environments) -> values
-real(V, nil) = V
-real(V, (N, L) :: E) = real(subst(V, real L, N), E)
+real : (terms, environments) -> terms
+real(M, nil) = M
+real(M, (N, L) :: E) = real(subst(M, real L, N), E)
 ```
-Note: 元論文の `real`, `butt` は `terms` を返すが、これだと `subst` と型が合わないので、ここでは `values` を返している。
 
-`subst(M, V, N)` は `M` 中における `N` の自由な出現を `V` に置き換える。
+`subst(M', M, N)` は `M'` 中における `N` の自由な出現を `M` に置き換える。
 ```
-subst : (terms, values, variables) -> terms
-subst(K, V, N) = K
-subst(λN.M, V, N) = λN.M
-subst(λN'.M, V, N) = λN'.subst(M, V, N)  (N != N')
-subst(N, V, N) = V
-subst(N', V, N) = N'                     (N != N')
-subst((M M'), V, N) = (subst(M, V, N) subst(M', V, N))
+subst : (terms, terms, variables) -> terms
+subst(K, M, N) = K
+subst(λN.M', M, N) = λN.M'
+subst(λN'.M', M, N) = λN'.subst(M', M, N)  (N != N')
+subst(N, M, N) = M
+subst(N', M, N) = N'                       (N != N')
+subst((M' M''), M, N) = (subst(M', M, N) subst(M'', M, N))
 ```
+Note: 元論文の `subst` は第2引数に `values` を取るが、これだと `real` での呼び出しにおいて型が合わないので、ここでは `terms` を取るように拡張している。
 
 初期状態として環境が `nil` なのであれば、`run` の呼び出し結果の環境も `nil` になる（はず）ため、単純な実装においては `real` は無用かもしれない。
-
 
 #### 各計算ステップの簡単な説明
 ```
