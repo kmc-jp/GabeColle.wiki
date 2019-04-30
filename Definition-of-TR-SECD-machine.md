@@ -33,14 +33,15 @@ Note: 元論文では de Bruijn のために、環境はクロージャのリス
 計算は `step` 関数によって行われる。
 ```
 step : dumps -> dumps
-step(L :: S, E, ret, (S', E', C', D')) = (L :: S', E', C', D')
-step(S, E, N :: C, D) = (lookup(N, E) :: S, E, C, D)
-step(S, E, K :: C, D) = ((K, nil) :: S, E, C, D)
-step(S, E, λN.M :: C, D) = ((λN.M, E) :: S, E, C, D)
-step((λN.M, E') :: L :: S, E, call, D) = (S, (N, L) :: E', M :: ret, D)
-step((K, E') :: (K', E'') :: S, E, call, D) = ((δ(K, K'), nil) :: S, E, ret, D)
-step(S, E, (M M') :: ret, D) = (S, E, M' :: M :: call, D)
-step(S, E, (M M') :: C, D) = (nil, E, M' :: M :: call, (S, E, C, D))  (C != ret)
+step(S, E, C, D)
+[VAR]   = (lookup(N, E) :: S, E, C', D)             (C = N :: C')
+[CONST] = ((K, nil) :: S, E, C', D)                 (C = K :: C')
+[ABST]  = ((λN.M, E) :: S, E, C', D)                (C = λN.M :: C')
+[CALL]  = (S, E, M' :: M :: call, D)                (C = (M M') :: ret)
+[PUSH]  = (nil, E, M' :: M :: call, (S, E, C', D))  (C = (M M') :: C', C' != ret)
+[POP]   = (L :: S', E', C', D')                     (C = ret, S = L :: S'', D = (S', E', C', D'))
+[APPLY] = (S', (N, L) :: E', M :: ret, D)           (C = call, S = (λN.M, E') :: L :: S')
+[DELTA] = ((δ(K', K''), nil) :: S', E, ret, D)      (C = call, S = (K', E') :: (K'', E'') :: S')
 ```
 
 `lookup` は以下で定義される。変数名を索引として環境から対応するオブジェクトを取り出すのに使う。
