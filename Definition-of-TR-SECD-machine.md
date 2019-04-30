@@ -10,17 +10,17 @@ A -> K | λN.M
 N -> x | y | ...
 ```
 
-`M` は term, `V` は value, `A` は answer、`K` は定数を表す。
+`M` は terms, `V` は values, `A` は answers、`K` は定数を表す。
 `N` は変数であるが、元論文では de Brujin index なので注意。
 
-answer については、「最終的な計算結果」ぐらいにとらえると良さそう。
+answers については、「最終的な計算結果」ぐらいにとらえると良さそう。
 プログラムは閉じた項なので、最終結果が変数となることはない。
 
 ## The TR-SECD Machine
 
 ### TR-SECD で扱うオブジェクトの定義
 ```
-(Closure)      L -> (A, E)
+(Closures)     L -> (A, E)
 (Stacks)       S -> nil | L :: S
 (Environments) E -> nil | (N, L) :: E
 (Code)         C -> ret | call | M :: C
@@ -46,7 +46,7 @@ step(S, E, (M M') :: C, D) = (nil, E, M' :: M :: call, (S, E, C, D))  (C != ret)
 
 `lookup` は以下で定義される。変数名を索引として環境から対応するオブジェクトを取り出すのに使う。
 ```
-lookup : variables -> closure.
+lookup : variables -> closures
 lookup(N, (N, L) :: E) = L
 lookup(N, (N', L) :: E) = lookup(N, E)   (N != N')
 ```
@@ -68,7 +68,7 @@ real(M, (N, L) :: E) = real(subst(M, real L, N), E)
 Note: 元論文の `butt` は `terms` を返すのに `subst` の第2要素は `values` を要求しているけど、型エラーでは？
 
 ```
-subst : (terms, values, variable) -> terms
+subst : (terms, values, variables) -> terms
 subst(K, V, N) = K
 subst(λN.M, V, N) = λN.M
 subst(λN'.M, V, N) = λN'.subst(M, V, N)  (N != N')
