@@ -60,11 +60,11 @@ run D = run(step D)
 
 ここで、関数 `real` は以下で定義される。クロージャから計算結果を取り出す関数である。
 ```
-real : (terms, environments) -> terms
-real(M, nil) = M
-real(M, (N, L) :: E) = real(subst(M, real L, N), E)
+real : (values, environments) -> values
+real(V, nil) = V
+real(V, (N, L) :: E) = real(subst(V, real L, N), E)
 ```
-Note: 元論文の `butt` は `terms` を返すのに `subst` の第2要素は `values` を要求しているけど、型エラーでは？
+Note: 元論文の `real`, `butt` は `terms` を返すが、これだと `subst` と型が合わないので、ここでは `values` を返している。
 
 ```
 subst : (terms, values, variables) -> terms
