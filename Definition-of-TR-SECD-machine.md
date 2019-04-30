@@ -45,7 +45,7 @@ step(S, E, (M M') :: C, D) = (nil, E, M' :: M :: call, (S, E, C, D))  (C != ret)
 
 `lookup` は以下で定義される。変数名を索引として環境から対応するオブジェクトを取り出すのに使う。
 ```
-lookup : variables -> closures
+lookup : (variables, environments) -> closures
 lookup(N, (N, L) :: E) = L
 lookup(N, (N', L) :: E) = lookup(N, E)   (N != N')
 ```
