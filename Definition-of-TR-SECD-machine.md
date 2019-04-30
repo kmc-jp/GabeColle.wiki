@@ -137,26 +137,97 @@ step(S, E, (M M') :: C, D) = (nil, E, M' :: M :: call, (S, E, C, D))  (C != ret)
 ```
 ((λf.λx.f x) (λx.x)) 0
 ```
-を TR-SECD machine で計算する。
+を TR-SECD machine で計算する (step はいちいち明示しない)。
 ```
-run (nil, nil, (((λf.λx.f x) (λx.x)) 0) :: ret, halt)
-= run(step(nil, nil, (((λf.λx.f x) (λx.x)) 0), halt))
-= run(nil, nil, 0 :: ((λf.λx.f x) (λx.x)) :: call, halt)
-= run(step(nil, nil, 0 :: ((λf.λx.f x) (λx.x)) :: call, halt))
-= run((0, nil) :: nil, nil, ((λf.λx.f x) (λx.x)) :: call, halt)
-= (長いので、以降は step をいちいち明示しないこととする)
-= run(nil, nil, (λx.x) :: (λf.λx.f x) :: call, ((0, nil) :: nil, nil, call, halt))
-= run((λx.x, nil) :: nil, nil, (λf.λx.f x) :: call, ((0, nil) :: nil, nil, call, halt))
-= run((λf.λx.f x, nil) :: (λx.x, nil) :: nil, nil, call, ((0, nil) :: nil, nil, call, halt))
-= run(nil, ('f, λx.x, nil) :: nil, (λx.f x) :: ret, ((0, nil) :: nil, nil, call, halt))
-= run((λx.f x, ('f, λx.x, nil) :: nil), ('f, λx.x, nil) :: nil, ret, ((0, nil) :: nil, nil, call, halt))
-= run((λx.f x, ('f, λx.x, nil) :: nil) :: (0, nil) :: nil, nil, call, halt)
-= run(nil, ('x, 0, nil) :: ('f, λx.x, nil) :: nil, (f x) :: ret, halt)
-= run(nil, ('x, 0, nil) :: ('f, λx.x, nil) :: nil, x :: f :: call, halt)
-= run((0, nil) :: nil, ('x, 0, nil) :: ('f, λx.x, nil) :: nil, f :: call, halt)
-= run((λx.x, nil) :: (0, nil) :: nil, ('x, 0, nil) :: ('f, λx.x, nil) :: nil, call, halt)
-= run(nil, ('x, 0, nil) :: nil, x :: ret, halt)
-= run((0, nil) :: nil, ('x, 0, nil) :: nil, ret, halt)
+run(nil,
+    nil,
+    (((λf.λx.f x) (λx.x)) 0) :: ret,
+    halt)
+--[CALL]->
+run(nil,
+    nil,
+    0 :: ((λf.λx.f x) (λx.x)) :: call,
+    halt)
+--[CONST]->
+run((0, nil) :: nil,
+    nil,
+    ((λf.λx.f x) (λx.x)) :: call,
+    halt)
+--[PUSH]->
+run(nil,
+    nil,
+    (λx.x) :: (λf.λx.f x) :: call,
+    ((0, nil) :: nil, nil, call, halt))
+--[ABST]->
+run(((λx.x), nil) :: nil,
+    nil,
+    (λf.λx.f x) :: call,
+    ((0, nil) :: nil, nil, call, halt))
+--[ABST]->
+run(((λf.λx.f x), nil) :: ((λx.x), nil) :: nil,
+    nil,
+    call,
+    ((0, nil) :: nil, nil, call, halt))
+--[APPLY]->
+run(nil,
+    (f, ((λx.x), nil)) :: nil,
+    (λx.f x) :: ret,
+    ((0, nil) :: nil, nil, call, halt))
+--[ABST]->
+run(((λx.f x), (f, ((λx.x), nil)) :: nil) :: nil,
+    (f, ((λx.x), nil)) :: nil,
+    ret,
+    ((0, nil) :: nil, nil, call, halt))
+--[POP]->
+run(((λx.f x), (f, ((λx.x), nil)) :: nil) :: (0, nil) :: nil,
+    nil,
+    call,
+    halt)
+--[APPLY]->
+run(nil,
+    (x, (0, nil)) :: (f, ((λx.x), nil)) :: nil,
+    (f x) :: ret,
+    halt)
+--[CALL]->
+run(nil,
+    (x, (0, nil)) :: (f, ((λx.x), nil)) :: nil,
+    x :: f :: call,
+    halt)
+--[VAR]->
+run(lookup(x, (x, (0, nil)) :: (f, ((λx.x), nil)) :: nil) :: nil,
+    (x, (0, nil)) :: (f, ((λx.x), nil)) :: nil,
+    f :: call,
+    halt)
+=
+run((0, nil) :: nil,
+    (x, (0, nil)) :: (f, ((λx.x), nil)) :: nil,
+    f :: call,
+    halt)
+--[VAR]->
+run(lookup(f, (x, (0, nil)) :: (f, ((λx.x), nil)) :: nil) :: (0, nil) :: nil,
+    (x, (0, nil)) :: (f, ((λx.x), nil)) :: nil,
+    call,
+    halt)
+=
+run(((λx.x), nil) :: (0, nil) :: nil,
+    (x, (0, nil)) :: (f, ((λx.x), nil)) :: nil,
+    call,
+    halt)
+--[APPLY]->
+run(nil,
+    (x, (0, nil)) :: nil,
+    x :: ret,
+    halt)
+--[VAR]->
+run(lookup(x, (x, (0, nil)) :: nil) :: nil,
+    (x, (0, nil)) :: nil,
+    ret,
+    halt)
+=
+run((0, nil) :: nil,
+    (x, (0, nil)) :: nil,
+    ret,
+    halt)
 = real (0, nil)
 = 0
 ```
