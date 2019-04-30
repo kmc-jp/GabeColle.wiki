@@ -66,6 +66,7 @@ real(V, (N, L) :: E) = real(subst(V, real L, N), E)
 ```
 Note: 元論文の `real`, `butt` は `terms` を返すが、これだと `subst` と型が合わないので、ここでは `values` を返している。
 
+`subst(M, V, N)` は `M` 中における `N` の自由な出現を `V` に置き換える。
 ```
 subst : (terms, values, variables) -> terms
 subst(K, V, N) = K
