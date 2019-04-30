@@ -58,7 +58,7 @@ run(L :: S, E, ret, halt) = real L
 run D = run(step D)
 ```
 
-ここで、関数 `real` は以下で定義される。クロージャから計算結果を取り出す関数である。
+ここで、関数 `real` は以下で定義される。クロージャから計算結果を取り出すのに用いる。
 ```
 real : (values, environments) -> values
 real(V, nil) = V
