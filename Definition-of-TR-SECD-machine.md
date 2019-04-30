@@ -4,14 +4,13 @@
 
 ### λ項の定義
 ```
-M -> V | (M M)
-V -> A | N
-A -> K | λN.M
-N -> x | y | ...
+(Terms)     M -> V | (M M)
+(Values)    V -> A | N
+(Answers)   A -> K | λN.M
+(Variables) N -> x | y | ...
+(Constants) K
 ```
-
-`M` は terms, `V` は values, `A` は answers、`K` は定数を表す。
-`N` は変数であるが、元論文では de Brujin index なので注意。
+Note: `N` は変数であるが、元論文では de Bruijn index なので注意。
 
 answers については、「最終的な計算結果」ぐらいにとらえると良さそう。
 プログラムは閉じた項なので、最終結果が変数となることはない。
