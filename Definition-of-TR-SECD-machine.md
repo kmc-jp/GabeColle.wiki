@@ -71,8 +71,8 @@ subst : (terms, values, variables) -> terms
 subst(K, V, N) = K
 subst(λN.M, V, N) = λN.M
 subst(λN'.M, V, N) = λN'.subst(M, V, N)  (N != N')
-subst(N, V, N) = N
-subst(N', V, N) = V                      (N != N')
+subst(N, V, N) = V
+subst(N', V, N) = N'                     (N != N')
 subst((M M'), V, N) = (subst(M, V, N) subst(M', V, N))
 ```
 
