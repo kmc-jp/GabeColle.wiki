@@ -35,18 +35,18 @@ sexp
 		- `X` の値がシンボルのとき `true` を返し、そうでないとき `nil` を返す
 - EQ
 	- `(EQ X Y)`
-    	- `X` の値と `Y` の値が同じシンボルのとき `true` を返し、そうでないとき `nil` を返す
+		- `X` の値と `Y` の値が同じシンボルのとき `true` を返し、そうでないとき `nil` を返す
 - IF
 	- `(IF X Y Z)`
-    	- `X` の値が `nil` のとき、 `Y` を評価せずに `Z` の値を返す
-        - `X` の値が `nil` でないとき、 `Z` を評価せずに `Y` の値を返す
+		- `X` の値が `nil` のとき、 `Y` を評価せずに `Z` の値を返す
+		- `X` の値が `nil` でないとき、 `Z` を評価せずに `Y` の値を返す
 - QUOTE
 	- `(QUOTE X)`
-    	- `X` を評価せずに `X` を返す
+		- `X` を評価せずに `X` を返す
 - LAMBDA
 	- `((LAMBDA () <body>))`
 		- `<body>` の値を返す
-    - `((LAMBDA (X <params>) <body>) A <args>)`
-    	- `((LAMBDA (<params>) <body>[X := A]) <args>)` の値を返す
-        - ただし、 `<body>[X := A]` は `<body>` 中の自由な `X` の出現を `A` の値で置き換えたもの
+	- `((LAMBDA (X <params>) <body>) A <args>)`
+		- `((LAMBDA (<params>) <body>[X := A]) <args>)` の値を返す
+		- ただし、 `<body>[X := A]` は `<body>` 中の自由な `X` の出現を `A` の値で置き換えたもの
 
