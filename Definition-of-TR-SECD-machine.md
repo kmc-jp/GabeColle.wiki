@@ -7,7 +7,7 @@
 (Terms)     M -> V | (M M)
 (Values)    V -> A | N
 (Answers)   A -> K | λN.M
-(Variables) N -> x | y | ...
+(Variables) N -> "x" | "y" | ...
 (Constants) K
 ```
 Note: `N` は変数であるが、元論文では de Bruijn index なので注意。
