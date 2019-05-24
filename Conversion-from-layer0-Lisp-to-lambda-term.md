@@ -12,6 +12,7 @@ K :=   IfGuard
      | Quote
      | Lazy(M)
      | Pair(M, M)
+     | nil
 ```
 
 `Lazy` はラムダ項（定数含む）を一旦定数としてくるむことで、SECD マシンが実行しないようにするため。
