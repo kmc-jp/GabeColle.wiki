@@ -15,6 +15,8 @@ Note: `N` は変数であるが、元論文では de Bruijn index なので注�
 answers については、「最終的な計算結果」ぐらいにとらえると良さそう。
 プログラムは閉じた項なので、最終結果が変数となることはない。
 
+`K` および、後に出てくるδ規則については、長くなるので[別ページ](https://github.com/kmc-jp/GabeColle/wiki/Conversion-from-layer0-Lisp-to-lambda-term)にまとめる。
+
 ## The TR-SECD Machine
 
 ### TR-SECD で扱うオブジェクトの定義
@@ -41,7 +43,7 @@ step(S, E, C, D)
 [PUSH]  = (nil, E, M' :: M :: call, (S, E, C', D))  (C = (M M') :: C', C' != ret)
 [POP]   = (L :: S', E', C', D')                     (C = ret, S = L :: S'', D = (S', E', C', D'))
 [APPLY] = (S', (N, L) :: E', M :: ret, D)           (C = call, S = (λN.M, E') :: L :: S')
-[DELTA] = ((δ(K', K''), nil) :: S', E, ret, D)      (C = call, S = (K', E') :: (K'', E'') :: S')
+[DELTA] = ((δ(K, A), nil) :: S', E, ret, D)      (C = call, S = (K, E') :: (A, E'') :: S')
 ```
 
 `lookup` は以下で定義される。変数名を索引として環境から対応するオブジェクトを取り出すのに使う。
