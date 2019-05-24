@@ -43,7 +43,7 @@ step(S, E, C, D)
 [PUSH]  = (nil, E, M' :: M :: call, (S, E, C', D))  (C = (M M') :: C', C' != ret)
 [POP]   = (L :: S', E', C', D')                     (C = ret, S = L :: S'', D = (S', E', C', D'))
 [APPLY] = (S', (N, L) :: E', M :: ret, D)           (C = call, S = (λN.M, E') :: L :: S')
-[DELTA] = ((δ(K, A), nil) :: S', E, ret, D)      (C = call, S = (K, E') :: (A, E'') :: S')
+[DELTA] = ((δ(K, A), nil) :: S', E, ret, D)         (C = call, S = (K, E') :: (A, E'') :: S')
 ```
 
 `lookup` は以下で定義される。変数名を索引として環境から対応するオブジェクトを取り出すのに使う。
