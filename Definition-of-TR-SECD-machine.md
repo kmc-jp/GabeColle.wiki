@@ -46,6 +46,8 @@ step(S, E, C, D)
 [DELTA] = ((δ(K, A), nil) :: S', E, ret, D)         (C = call, S = (K, E') :: (A, E'') :: S')
 ```
 
+TODO: `[DELTA]` について、今は `(δ(K, A), E), E = nil` だけど、`A` に拡張するなら `nil` じゃだめだったりするかもしれない？ 
+
 `lookup` は以下で定義される。変数名を索引として環境から対応するオブジェクトを取り出すのに使う。
 ```
 lookup : (variables, environments) -> closures
