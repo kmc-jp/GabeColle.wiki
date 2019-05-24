@@ -20,6 +20,23 @@ K :=   IfGuard
 TODO1: そういえば環境の扱いについて深く考えてなかった。
 TODO2: `Pair` を派生形式として入れるとしても、`K` じゃなくて `M` に入れるべきなのでは、という気持ちもある。この場合δ関数を `K * M -> M` にしないと行けないけど…
 
+## pure Lisp の BNF
+[Layer0 Lisp](https://github.com/kmc-jp/GabeColle/wiki/Lisp)にかかれている EBNF だと構文解析が若干やりにくいので、以下のように解釈した。
+
+```
+sexp1 := "(" sexp2 ")" | symbol
+sexp2 := "ATOM" sexp1
+       | "EQ" sexp1 sexp1
+       | "CAR" sexp1
+       | "CDR" sexp1
+       | "CONS" sexp1 sexp1
+       | "IF" sexp1 sexp1 sexp1
+       | "QUOTE" sexp1
+       | "LAMBDA" "(" arg* ")" sexp1
+       | sexp1 sexp1
+symbol := "A" | "B" | ...
+```
+
 ## Lisp からラムダ項への変換規則
 ```
 (atom x) -> (Atom x)
