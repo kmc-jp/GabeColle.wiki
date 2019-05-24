@@ -1,6 +1,7 @@
 # 概要
 layer0 の pure Lisp コードからλ項への変換についてのまとめ。
 
+## 定数 `K`
 ```
 K :=   IfGuard
      | IfTrue1 | IfTrue2(M)
