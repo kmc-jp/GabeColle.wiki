@@ -35,7 +35,7 @@ sexp2 := "ATOM" sexp1
 symbol := "A" | "B" | ...
 qsexp := "(" qsexp* ")"
        | "ATOM" | "EQ" | "CAR" | "CDR" | "CONS"
-       | "IF" | "QUOTE" | "LAMBDA"
+       | "IF" | "QUOTE" | "LAMBDA" | symbol
 ```
 
 `quote` の中身だけ特別な扱いをするために `qsexp` を別に設けてある。
