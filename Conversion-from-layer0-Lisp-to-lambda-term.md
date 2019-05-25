@@ -19,19 +19,17 @@ TODO1: そういえば環境の扱いについて深く考えてなかった。
 TODO2: `Pair` を派生形式として入れるとしても、`K` じゃなくて `A` に入れるべきなのでは、という気持ちもある。
 
 ## pure Lisp の BNF
-[Layer0 Lisp](https://github.com/kmc-jp/GabeColle/wiki/Lisp)にかかれている EBNF だとラムダ項への変換がやりにくいので、以下のように解釈した。
+[Layer0 Lisp](https://github.com/kmc-jp/GabeColle/wiki/Lisp)にかかれている EBNF だとラムダ項への変換が若干わかりにくので、以下のように解釈した。
 
 ```
-sexp1 := "(" sexp2 ")" | symbol
-sexp2 := "ATOM" sexp1
-       | "EQ" sexp1 sexp1
-       | "CAR" sexp1
-       | "CDR" sexp1
-       | "CONS" sexp1 sexp1
-       | "IF" sexp1 sexp1 sexp1
-       | "QUOTE" qsexp
-       | "LAMBDA" "(" arg* ")" qsexp
-       | sexp1 sexp1
+sexp := "(" sexp* ")"
+       | "ATOM"
+       | "EQ"
+       | "CAR"
+       | "CDR"
+       | "(" "lambda" "(" args* ")" sexp ")"
+       | "(" "quote" qexp ")"
+       | symbol
 symbol := "A" | "B" | ...
 qsexp := "(" qsexp* ")"
        | "ATOM" | "EQ" | "CAR" | "CDR" | "CONS"
@@ -61,22 +59,26 @@ qsexp := "(" qsexp* ")"
 δ関数は、元論文だと何故か `K * K -> K` になっているが、明らかに不便なので `K * A -> A` に変更する。  
 
 ```
-δ(IfGuard, true) = IFTrue1
-δ(IfGuard, nil) = IFFalse1
+δ(If, true) = IFTrue1
+δ(If, nil) = IFFalse1
 δ(IfTrue1, A) = IfTrue2(A)
 δ(IfTrue2(A), A')) = A
 δ(IfFalse1, A) = IfFalse2
 δ(IfFalse2, A) = A
-δ(Eq1, A) = Eq2(A)
+δ(Eq, A) = Eq2(A)
 δ(Eq2(Symbol(s)), Symbol(s)) = true  (s = s')
 δ(Eq2(Symbol(s)), Symbol(s')) = nil  (s != s')
 δ(Atom, Symbol(s)) = true
 δ(Atom, _) = nil
 δ(Car, Pair(A, _)) = A
 δ(Car, Quote(Pair(A, A')) = Quote(A)
+δ(Car, _) => nil
 δ(Cdr, Pair(_, A)) = A
 δ(Cdr, Quote(Pair(A, A')) = Quote(A')
-δ(Cons1, A) = Cons2(A)
+δ(Cdr, _) => nil,
+δ(Cons, A) = Cons2(A)
 δ(Cons2(A), A') = Pair(A, A')
 otherwise = error
 ```
+
+TODO: 'quote' の中身、'pair' じゃなくて 'list' のほうが良さそうな気がする。
